@@ -1,11 +1,10 @@
-import logo from './logo.svg';
 import './App.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { Container, InputGroup, FormControl, Button, Row, Card } from 'react-bootstrap';
 import { useState, useEffect } from 'react';
 
-const CLIENT_ID = "69a55be5790a4014916ef3308513a126";
-const CLIENT_SECRET = "aec2228ec82b49fcbef8de1c9ea1dced";
+const CLIENT_ID = process.env.REACT_APP_SPOTIFY_CLIENT_ID;
+const CLIENT_SECRET = process.env.REACT_APP_SPOTIFY_CLIENT_SECRET;
 
 function App() {
   const [searchInput, setSearchInput] = useState("");
@@ -13,6 +12,10 @@ function App() {
   const [albums, setAlbums] = useState([]);
 
   useEffect(() =>{
+    if (!CLIENT_ID || !CLIENT_SECRET) {
+      console.error("Missing Spotify API credentials. Set REACT_APP_SPOTIFY_CLIENT_ID and REACT_APP_SPOTIFY_CLIENT_SECRET.");
+      return;
+    }
     // API Access Token
     var authParameters = {
       method: 'POST',
@@ -44,7 +47,7 @@ function App() {
 
     console.log("artist ID is " + artistID);
     // Get request with Artist ID grab all the albums from that artist
-    var returnedAlbums = await fetch('https://api.spotify.com/v1/artists/' + artistID + '/albums' + '?include_groups=album&market=US&limit=50', searchParameters)
+    await fetch('https://api.spotify.com/v1/artists/' + artistID + '/albums?include_groups=album&market=US&limit=50', searchParameters)
       .then(response => response.json())
       .then(data => {
         console.log(data);
